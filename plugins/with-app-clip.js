@@ -9,7 +9,7 @@
  *
  * What it adds
  * - Target `BeaTrackFamClip`, bundle ID `com.beatrackfaminc.BeaTrackFam`
- *   (App ID name in the Developer portal: "BeaTrackFam App Clip" — the App
+ *   (App ID name in the Developer portal: "BeaTrackFam - Loyalty Above All App Clip" — the App
  *   ID already exists there, verified Nov 10, 2026; use this exact ID,
  *   not a "-Clip"-suffixed guess),
  *   product type `com.apple.product-type.application.on-demand-install-capable`
@@ -41,7 +41,7 @@
  *
  * Signing (manual, mirroring the Rewards/Motivation plugins): each target
  * carries its own Release provisioning profile — main app "BeaTrackFam App
- * Store", clip "BeaTrackFam App Clip" — and the iOS workflow imports the
+ * Store", clip "BeaTrackFam - Loyalty Above All App Clip" — and the iOS workflow imports the
  * distribution certificate and archives with CODE_SIGN_STYLE=Manual.
  * (Nov 10, 2026: automatic signing failed the first 14.0.0 archive — Xcode
  * picked a stale team profile without the App Clip entitlement.)
@@ -74,8 +74,8 @@ const PARENT_BUNDLE_ID = "com.beatrackfaminc";
 const CLIP_DIR_NAME = "BeaTrackFamClip";
 const CLIP_PRODUCT_TYPE =
   "com.apple.product-type.application.on-demand-install-capable";
-const MAIN_PROFILE_NAME = "BeaTrackFam App Store";
-const CLIP_PROFILE_NAME = "BeaTrackFam App Clip";
+const MAIN_PROFILE_NAME = "BeaTrackFam - Loyalty Above All";
+const CLIP_PROFILE_NAME = "BeaTrackFam - Loyalty Above All App Clip";
 
 /** Copy the clip source templates into ios/BeaTrackFamClip. */
 function withAppClipFiles(config) {
@@ -118,10 +118,10 @@ function withAppClip(config) {
   config = withAppClipFiles(config);
   // NOTE (Nov 10, 2026): do NOT add
   // com.apple.developer.associated-appclip-app-identifiers to the parent
-  // app's entitlements. The "BeaTrackFam App Store" provisioning profile
+  // app's entitlements. The "BeaTrackFam - Loyalty Above All" provisioning profile
   // does not carry that entitlement (regenerating it in the portal did
   // not add it), so declaring it makes the archive fail with
-  // 'Provisioning profile "BeaTrackFam App Store" doesn't match the
+  // 'Provisioning profile "BeaTrackFam - Loyalty Above All" doesn't match the
   // entitlements file's value...' (main runs 32 and 33). Rewards and
   // Motivation never declare it on the parent and archive fine — the
   // association is established by the clip's own

@@ -185,7 +185,7 @@ jobs:
         # embedded via the main target's "Embed App Clips" phase) and embeds
         # it in the .app. PROVISIONING_PROFILE_SPECIFIER is deliberately NOT
         # passed here: it is set per target in the generated project (main ->
-        # "BeaTrackFam App Store", clip -> "BeaTrackFam App Clip"), because a
+        # "BeaTrackFam - Loyalty Above All", clip -> "BeaTrackFam - Loyalty Above All App Clip"), because a
         # command-line value would force BOTH targets onto the main app's
         # profile and fail clip signing.
         timeout-minutes: 50
@@ -252,9 +252,9 @@ jobs:
             <key>provisioningProfiles</key>
             <dict>
               <key>com.beatrackfaminc</key>
-              <string>BeaTrackFam App Store</string>
+              <string>BeaTrackFam - Loyalty Above All</string>
               <key>com.beatrackfaminc.BeaTrackFam</key>
-              <string>BeaTrackFam App Clip</string>
+              <string>BeaTrackFam - Loyalty Above All App Clip</string>
             </dict>
           </dict>
           </plist>
