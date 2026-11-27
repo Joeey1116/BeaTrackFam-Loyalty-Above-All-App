@@ -1,0 +1,125 @@
+// Metro config — Expo defaults, plus a macOS-only resolver shim for
+// the react-native-macos target (see macos/ and
+// .github/workflows/macos-build.yml). Mirrors the Flight Journal
+// pilot's metro.config.js.
+//
+// WHY THIS FILE EXISTS: until now the project had no metro.config.js
+// and Expo used its built-in defaults. This file calls
+// getDefaultConfig(), which IS those defaults (SDK 57's default
+// resolver platforms already include 'macos', so .macos.ts/.macos.tsx
+// variants resolve with no further config). The only addition is a
+// resolveRequest wrapper that activates EXCLUSIVELY for
+// platform === 'macos' bundles:
+//
+//   - 'react-native' (and its subpaths) resolve to
+//     'react-native-macos', the standard react-native-macos metro
+//     mapping. react-native-macos is a fork of RN 0.83 while the app
+//     runs RN 0.86 on ios/android — see the version-mismatch note in
+//     the macOS workflow header.
+//   - 'expo-modules-core' resolves to the copy nested under
+//     node_modules/expo/ when it isn't hoisted (this app's lockfile
+//     nests it; the plain RN CLI bundle can't find it otherwise).
+//   - '@stripe/stripe-react-native' and 'react-native-webview'
+//     resolve to local inert stubs: neither ships a react-native-
+//     macos build. Stripe is only used for the in-app PaymentSheet
+//     (app/_layout.tsx's StripeProvider + app/checkout.tsx's
+//     useStripe); the stub provider renders its children untouched
+//     and the stub hook reports checkout unavailable, so the Mac app
+//     runs and browses normally and only the payment sheet itself is
+//     absent on macOS. WebView is only used by app/shop-chat.tsx;
+//     the stub renders an inert placeholder view.
+//
+// iOS / Android / web bundles pass through to Expo's resolver
+// untouched.
+const { getDefaultConfig } = require('expo/metro-config');
+const fs = require('fs');
+const path = require('path');
+
+const config = getDefaultConfig(__dirname);
+
+// This app's lockfile nests expo-modules-core under expo/node_modules
+// (two expo versions in the tree), so Metro's plain node_modules walk
+// cannot find it from sibling packages like expo-constants. Expo's
+// own export tooling works around that, but the react-native CLI
+// bundle (which the Mac Xcode bundle phase runs) does not — so for
+// macos bundles only, point the bare module at the nested copy's
+// entry (its package.json "main"). If a future install hoists it to
+// the top level again, the default resolution wins and this is a
+// no-op.
+const EXPO_MODULES_CORE_NESTED = path.resolve(
+  __dirname,
+  'node_modules/expo/node_modules/expo-modules-core/src/index.ts',
+);
+const EXPO_MODULES_CORE_TOPLEVEL = path.resolve(
+  __dirname,
+  'node_modules/expo-modules-core',
+);
+
+const MACOS_MODULE_STUBS = {
+  '@stripe/stripe-react-native': path.resolve(
+    __dirname,
+    'src/macos-stubs/stripe-react-native.tsx',
+  ),
+  'react-native-webview': path.resolve(
+    __dirname,
+    'src/macos-stubs/react-native-webview.tsx',
+  ),
+};
+
+const upstreamResolveRequest =
+  typeof config.resolver.resolveRequest === 'function'
+    ? config.resolver.resolveRequest
+    : null;
+
+const resolveDefault = (context, moduleName, platform) =>
+  upstreamResolveRequest
+    ? upstreamResolveRequest(context, moduleName, platform)
+    : context.resolveRequest(context, moduleName, platform);
+
+const RNSCREENS_MACOS_STUB = path.resolve(
+  __dirname,
+  'src/macos-stubs/rnscreens-tabs.tsx',
+);
+
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (platform === 'macos') {
+    if (moduleName === 'react-native') {
+      return context.resolveRequest(context, 'react-native-macos', platform);
+    }
+    if (moduleName.startsWith('react-native/')) {
+      return context.resolveRequest(
+        context,
+        `react-native-macos/${moduleName.slice('react-native/'.length)}`,
+        platform,
+      );
+    }
+    if (Object.prototype.hasOwnProperty.call(MACOS_MODULE_STUBS, moduleName)) {
+      return { type: 'sourceFile', filePath: MACOS_MODULE_STUBS[moduleName] };
+    }
+    if (
+      moduleName === 'expo-modules-core' &&
+      !fs.existsSync(EXPO_MODULES_CORE_TOPLEVEL) &&
+      fs.existsSync(EXPO_MODULES_CORE_NESTED)
+    ) {
+      return { type: 'sourceFile', filePath: EXPO_MODULES_CORE_NESTED };
+    }
+    try {
+      return resolveDefault(context, moduleName, platform);
+    } catch (e) {
+      // react-native-screens ships a tail of native components
+      // (native-tabs host/screen, the experimental "gamma" stack
+      // header, …) for ios/android/web only — no .macos or .native
+      // file exists, so resolution can NEVER succeed for them on
+      // macOS. They are all native view components the macOS build
+      // never renders (the macOS layout is a sidebar + <Slot />), so
+      // an inert component stub is the correct resolution.
+      if (context.originModulePath.includes('react-native-screens/')) {
+        return { type: 'sourceFile', filePath: RNSCREENS_MACOS_STUB };
+      }
+      throw e;
+    }
+  }
+  return resolveDefault(context, moduleName, platform);
+};
+
+module.exports = config;
