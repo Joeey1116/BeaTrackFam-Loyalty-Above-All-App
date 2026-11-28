@@ -29,6 +29,10 @@
 //     absent on macOS. WebView is only used by app/shop-chat.tsx;
 //     the stub renders an inert placeholder view.
 //
+//   - For tvOS bundles (platform === 'tvos'), the same two modules
+//     resolve to the tvOS stubs under src/tvos-stubs/ — see
+//     TVOS_MODULE_STUBS below.
+//
 // iOS / Android / web bundles pass through to Expo's resolver
 // untouched.
 const { getDefaultConfig } = require('expo/metro-config');
@@ -66,6 +70,23 @@ const MACOS_MODULE_STUBS = {
   ),
 };
 
+// tvOS bundles (Nov 28, 2026): the same two modules have no tvOS
+// build either — Stripe's podspec declares only ios and WebView's
+// ios/osx/visionos — and react-native.config.js gates both out of
+// the tvOS Podfile target. Their JS sides resolve to the inert
+// tvOS stubs so the TV bundle builds and runs, with checkout and
+// live chat honestly unavailable on Apple TV.
+const TVOS_MODULE_STUBS = {
+  '@stripe/stripe-react-native': path.resolve(
+    __dirname,
+    'src/tvos-stubs/stripe-react-native.tsx',
+  ),
+  'react-native-webview': path.resolve(
+    __dirname,
+    'src/tvos-stubs/react-native-webview.tsx',
+  ),
+};
+
 const upstreamResolveRequest =
   typeof config.resolver.resolveRequest === 'function'
     ? config.resolver.resolveRequest
@@ -82,6 +103,12 @@ const RNSCREENS_MACOS_STUB = path.resolve(
 );
 
 config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (platform === 'tvos') {
+    if (Object.prototype.hasOwnProperty.call(TVOS_MODULE_STUBS, moduleName)) {
+      return { type: 'sourceFile', filePath: TVOS_MODULE_STUBS[moduleName] };
+    }
+    return resolveDefault(context, moduleName, platform);
+  }
   if (platform === 'macos') {
     if (moduleName === 'react-native') {
       return context.resolveRequest(context, 'react-native-macos', platform);

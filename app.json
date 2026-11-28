@@ -59,6 +59,7 @@
         }
       ],
       "./plugins/with-tvos-signing",
+      "./plugins/with-tvos-pod-gating",
       "expo-router",
       "expo-font",
       "expo-web-browser",
