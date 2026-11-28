@@ -1,5 +1,8 @@
+import { Ionicons } from "@expo/vector-icons";
 import React from "react";
+import { Tabs } from "expo-router";
 import { NativeTabs } from "expo-router/unstable-native-tabs";
+import { Platform } from "react-native";
 import { useTheme } from "../../components/ThemeProvider";
 
 /**
@@ -17,8 +20,65 @@ import { useTheme } from "../../components/ThemeProvider";
  *   fully into view instead of hiding behind a floating overlay bar.
  * - The labels: laid out by the system, always on one line.
  */
+/**
+ * tvOS fallback (Nov 27, 2026, mirroring the Flight Journal pilot):
+ * NativeTabs (the Liquid Glass UITabBar) is not the tvOS navigation
+ * model — Apple TV needs a focus-driven bar the Siri Remote can move
+ * through. The JS Tabs bar below renders the same four tabs
+ * (Home/Collections/Wishlist/Profile) from Pressables, which the
+ * react-native-tvos fork makes focusable with native focus events.
+ * iOS/Android/macOS never take this branch (Platform.isTV is false
+ * there; macOS resolves _layout.macos.tsx instead).
+ */
+function TvTabsLayout() {
+  const { colors } = useTheme();
+
+  const icon =
+    (focusedName: keyof typeof Ionicons.glyphMap, outlineName: keyof typeof Ionicons.glyphMap) =>
+    ({ focused, size }: { focused: boolean; size: number }) => (
+      <Ionicons
+        name={focused ? focusedName : outlineName}
+        size={size}
+        color={focused ? colors.text : colors.textDim}
+      />
+    );
+
+  return (
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.text,
+        tabBarInactiveTintColor: colors.textDim,
+        tabBarStyle: { backgroundColor: colors.background, borderTopColor: colors.border },
+        sceneStyle: { backgroundColor: colors.background },
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{ title: "Home", tabBarIcon: icon("home", "home-outline") }}
+      />
+      <Tabs.Screen
+        name="collections"
+        options={{ title: "Collections", tabBarIcon: icon("grid", "grid-outline") }}
+      />
+      <Tabs.Screen
+        name="wishlist"
+        options={{ title: "Wishlist", tabBarIcon: icon("heart", "heart-outline") }}
+      />
+      <Tabs.Screen
+        name="settings"
+        options={{ title: "Profile", tabBarIcon: icon("person-circle", "person-circle-outline") }}
+      />
+    </Tabs>
+  );
+}
+
 export default function TabsLayout() {
   const { colors } = useTheme();
+
+  if ((Platform as unknown as { isTV?: boolean }).isTV) {
+    return <TvTabsLayout />;
+  }
 
   return (
     <NativeTabs
