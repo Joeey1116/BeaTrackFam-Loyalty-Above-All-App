@@ -18,7 +18,7 @@ permissions:
 jobs:
   build-ipa:
     name: Archive BeaTrackFam (Release)
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
 
     steps:
@@ -52,10 +52,10 @@ jobs:
         # annotations on the RuntimeScheduler constructors) but compiles
         # clean under Xcode 26.6 on the macos-26 image. If a future run
         # still errors there, the fallback is a patch-package drop of those
-        # two annotations — not an older Xcode: since Apr 28, 2026 App
-        # Store Connect uploads require Xcode 26 / iOS 26 SDK.
+        # two annotations — not an older Xcode: from April 2027 App
+        # Store Connect uploads require Xcode 27 / iOS 27 SDK.
         run: |
-          XC="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)"
+          XC="$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)"
           if [ -z "$XC" ]; then XC="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"; fi
           echo "Using $XC"
           sudo xcode-select -s "$XC/Contents/Developer"
