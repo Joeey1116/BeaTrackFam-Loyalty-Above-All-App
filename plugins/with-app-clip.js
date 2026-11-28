@@ -115,6 +115,16 @@ function withAppClipFiles(config) {
 }
 
 function withAppClip(config) {
+  // tvOS rollout (Nov 27, 2026, mirroring the Flight Journal pilot):
+  // App Clips are iOS-only. When the @react-native-tvos/config-tv
+  // plugin converts the ios/ project for a tvOS build (EXPO_TV=1, set
+  // only by .github/workflows/tvos-build.yml), this plugin must be a
+  // complete no-op: no clip files, no clip target, no per-target
+  // profile changes. With EXPO_TV unset (every iOS/Android/macOS/web
+  // build), behavior is byte-for-byte what it was before this guard.
+  if (process.env.EXPO_TV === "1" || process.env.EXPO_TV === "true") {
+    return config;
+  }
   config = withAppClipFiles(config);
   // NOTE (Nov 10, 2026): do NOT add
   // com.apple.developer.associated-appclip-app-identifiers to the parent
