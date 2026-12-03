@@ -85,6 +85,27 @@ const TVOS_MODULE_STUBS = {
     __dirname,
     'src/tvos-stubs/react-native-webview.tsx',
   ),
+  // Dec 3, 2026: the tvOS launch fatal was expo-notifications — its JS
+  // barrel eagerly evaluates PushTokenManager.native.js, whose top
+  // level requireNativeModule('ExpoPushTokenManager') throws on tvOS
+  // (no such native module) as an unhandled fatal before any screen
+  // (proven on Rewards' tvOS simulator diagnostic; Main's 1401 tvOS
+  // rejection carried the identical crash signature). ATT, location
+  // and image picking are likewise phone-only with no tvOS native
+  // module — stubbed inert so none of their JS reaches the TV bundle.
+  'expo-notifications': path.resolve(
+    __dirname,
+    'src/tvos-stubs/expo-notifications.ts',
+  ),
+  'expo-tracking-transparency': path.resolve(
+    __dirname,
+    'src/tvos-stubs/expo-tracking-transparency.ts',
+  ),
+  'expo-location': path.resolve(__dirname, 'src/tvos-stubs/expo-location.ts'),
+  'expo-image-picker': path.resolve(
+    __dirname,
+    'src/tvos-stubs/expo-image-picker.ts',
+  ),
 };
 
 const upstreamResolveRequest =
