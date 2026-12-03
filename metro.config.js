@@ -29,9 +29,25 @@
 //     absent on macOS. WebView is only used by app/shop-chat.tsx;
 //     the stub renders an inert placeholder view.
 //
-//   - For tvOS bundles (platform === 'tvos'), the same two modules
-//     resolve to the tvOS stubs under src/tvos-stubs/ — see
-//     TVOS_MODULE_STUBS below.
+//   - For tvOS bundles, the same two modules resolve to the tvOS
+//     stubs under src/tvos-stubs/ — see TVOS_MODULE_STUBS below.
+//     CRITICAL (Dec 3, 2026): the tvOS stub branch must key on the
+//     EXPO_TV=1 env var, NOT on Metro's platform string. The generated
+//     tvOS project's bundle phase runs react-native-tvos's
+//     react-native-xcode.sh, whose PLATFORM_NAME mapping sends every
+//     non-macOS target — appletvos and appletvsimulator included — to
+//     BUNDLE_PLATFORM="ios" (verified in react-native-tvos@0.86.3-0's
+//     scripts/react-native-xcode.sh: only "macosx" is special-cased).
+//     So during a real Xcode tvOS build Metro bundles with platform
+//     'ios', a platform==='tvos' check NEVER fires, and the stubs were
+//     dead code — the shipped tvOS builds carried the real Stripe /
+//     notifications JS and died at launch on the missing native
+//     modules (Main tvOS 1401 rejection; simulator diagnostic run 1
+//     caught 'StripeSdk' could not be found verbatim). The tvOS
+//     workflows export EXPO_TV=1 on their prebuild/pod/archive steps
+//     and that env propagates into the bundle phase, so it is the only
+//     reliable tvOS signal. platform==='tvos' is still honored for
+//     direct CLI bundles (react-native bundle --platform tvos).
 //
 // iOS / Android / web bundles pass through to Expo's resolver
 // untouched.
@@ -123,8 +139,14 @@ const RNSCREENS_MACOS_STUB = path.resolve(
   'src/macos-stubs/rnscreens-tabs.tsx',
 );
 
+// EXPO_TV=1 is set ONLY by the tvOS workflows (prebuild/pod/archive
+// steps); iOS, Android and macOS builds never see it. See the header
+// comment for why this — not the Metro platform string — is the
+// reliable tvOS signal inside Xcode-driven builds.
+const IS_TVOS_BUILD = process.env.EXPO_TV === '1';
+
 config.resolver.resolveRequest = (context, moduleName, platform) => {
-  if (platform === 'tvos') {
+  if (platform === 'tvos' || IS_TVOS_BUILD) {
     if (Object.prototype.hasOwnProperty.call(TVOS_MODULE_STUBS, moduleName)) {
       return { type: 'sourceFile', filePath: TVOS_MODULE_STUBS[moduleName] };
     }
