@@ -77,6 +77,14 @@ jobs:
           fi
 
       - name: Build the tvOS app for the simulator (Release, unsigned)
+        # EXPO_TV=1 is REQUIRED on this step (added Dec 3, 2026, after
+        # diagnostic run 1): the bundle phase runs inside this
+        # xcodebuild invocation, and metro.config.js keys the tvOS
+        # module stubs on EXPO_TV — the bundle script reports platform
+        # 'ios' even for tvOS, so without this env the stubs don't
+        # apply and the diagnostic tests the WRONG bundle.
+        env:
+          EXPO_TV: '1'
         run: |
           xcodebuild build \
             -workspace ios/BeaTrackFam.xcworkspace \
