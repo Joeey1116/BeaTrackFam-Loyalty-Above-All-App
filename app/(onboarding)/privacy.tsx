@@ -1,8 +1,8 @@
 /**
  * Onboarding: privacy / app tracking.
  * Apple's tracking prompt fires when this screen becomes active (focus
- * trigger, same as notifications). A Grant Permission button is always
- * there as the manual route, and Continue stays grayed out until the
+ * trigger, same as notifications). A Continue button is always
+ * there as the manual route, and Next stays grayed out until the
  * prompt has been answered — then the screen shows "Tracking Allowed" or
  * "Not Allowed" and Continue unlocks. If tracking was already answered in
  * an earlier install, the recorded answer shows and Continue works right
@@ -80,21 +80,21 @@ export default function Privacy() {
         { icon: "lock-closed-outline", text: "Checkout stays secure with Stripe" },
         { icon: "options-outline", text: "Change your mind anytime in Settings" },
       ]}
-      primaryLabel="Continue"
+      primaryLabel="Next"
       onPrimary={next}
       primaryDisabled={TRACKING_AVAILABLE && !answered}
       note={
         TRACKING_AVAILABLE
           ? answered
             ? undefined
-            : "Grant permission to continue."
+            : "Choose an option on the system prompt to continue."
           : "Ad tracking is managed in your device's system settings."
       }
     >
       {TRACKING_AVAILABLE && (
         <View style={styles.grantWrap}>
           <OutlineButton
-            label="Grant Permission"
+            label="Continue"
             onPress={onGrant}
             disabled={answered}
           />
