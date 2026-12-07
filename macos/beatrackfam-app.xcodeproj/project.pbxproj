@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		5142014D2437B4B30078DB4F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5142014C2437B4B30078DB4F /* AppDelegate.swift */; };
 		514201522437B4B40078DB4F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 514201512437B4B40078DB4F /* Assets.xcassets */; };
+		5EED00042437B4B40078DB4F /* BeaTrackFamMacReactNativeFactory.m in Sources */ = {isa = PBXBuildFile; fileRef = 5EED00022437B4B40078DB4F /* BeaTrackFamMacReactNativeFactory.m */; };
 
 /* End PBXBuildFile section */
 
@@ -16,6 +17,9 @@
 		13B07F961A680F5B00A75B9A /* beatrackfam-app.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = beatrackfam-app.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		514201492437B4B30078DB4F /* beatrackfam-app.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = beatrackfam-app.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5142014C2437B4B30078DB4F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		5EED00012437B4B40078DB4F /* BeaTrackFamMacReactNativeFactory.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BeaTrackFamMacReactNativeFactory.h; sourceTree = "<group>"; };
+		5EED00022437B4B40078DB4F /* BeaTrackFamMacReactNativeFactory.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BeaTrackFamMacReactNativeFactory.m; sourceTree = "<group>"; };
+		5EED00032437B4B40078DB4F /* beatrackfam-app-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "beatrackfam-app-Bridging-Header.h"; sourceTree = "<group>"; };
 		514201512437B4B40078DB4F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 
 		514201562437B4B40078DB4F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -53,6 +57,9 @@
 			isa = PBXGroup;
 			children = (
 				5142014C2437B4B30078DB4F /* AppDelegate.swift */,
+				5EED00012437B4B40078DB4F /* BeaTrackFamMacReactNativeFactory.h */,
+				5EED00022437B4B40078DB4F /* BeaTrackFamMacReactNativeFactory.m */,
+				5EED00032437B4B40078DB4F /* beatrackfam-app-Bridging-Header.h */,
 
 				514201512437B4B40078DB4F /* Assets.xcassets */,
 				514201562437B4B40078DB4F /* Info.plist */,
@@ -281,6 +288,7 @@ export ENTRY_FILE=node_modules/expo-router/entry.js
 			files = (
 
 				5142014D2437B4B30078DB4F /* AppDelegate.swift in Sources */,
+				5EED00042437B4B40078DB4F /* BeaTrackFamMacReactNativeFactory.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -351,6 +359,7 @@ export ENTRY_FILE=node_modules/expo-router/entry.js
 				PRODUCT_BUNDLE_IDENTIFIER = com.beatrackfaminc;
 				PRODUCT_NAME = beatrackfam-app;
 				SDKROOT = macosx;
+				SWIFT_OBJC_BRIDGING_HEADER = "beatrackfam-app-macOS/beatrackfam-app-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 			};
@@ -378,6 +387,7 @@ export ENTRY_FILE=node_modules/expo-router/entry.js
 				PRODUCT_NAME = beatrackfam-app;
 				PROVISIONING_PROFILE_SPECIFIER = "BeaTrackFam - Loyalty Above All";
 				SDKROOT = macosx;
+				SWIFT_OBJC_BRIDGING_HEADER = "beatrackfam-app-macOS/beatrackfam-app-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
