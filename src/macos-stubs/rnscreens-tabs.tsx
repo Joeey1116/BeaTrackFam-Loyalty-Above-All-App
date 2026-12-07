@@ -8,8 +8,8 @@
  * .native) variant, so Metro cannot resolve them for the macos
  * platform and the whole bundle fails. expo-router imports these
  * modules for its NativeTabs navigator, which the macOS build never
- * renders (app/(tabs)/_layout.macos.tsx uses a sidebar + <Slot />
- * instead). This inert component — render children, nothing native —
+ * renders (app/(tabs)/_layout.tsx returns a sidebar + <Slot /> on
+ * macOS instead). This inert component — render children, nothing native —
  * exists purely so the module graph resolves on macOS.
  */
 import React, { type ReactNode } from 'react';
