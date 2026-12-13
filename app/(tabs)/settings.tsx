@@ -34,6 +34,7 @@ import { TopBar } from "../../components/TopBar";
 import { NativeDropdown } from "../../components/NativeDropdown";
 import { useShop } from "../../store/shop";
 import { useMergedOrderCount } from "../../lib/ordersCount";
+import { LANGUAGE_OPTIONS, useLanguage, type LanguageCode } from "../../lib/i18n";
 import { Radius, Spacing, TabBarClearance, Type } from "../../constants/theme";
 
 const STORE_LINKS =
@@ -69,6 +70,7 @@ function memberSinceLabel(createdAt: string | undefined): string | null {
 
 function ProfileHero() {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const router = useRouter();
   const { account, profile } = useShop();
 
@@ -107,7 +109,7 @@ function ProfileHero() {
         style={styles.manageRow}
       >
         <Text style={[styles.manageText, { color: colors.text }]}>
-          Manage account
+          {t("manageAccount")}
         </Text>
         <Ionicons name="chevron-forward" size={16} color={colors.textDim} />
       </Pressable>
@@ -117,6 +119,7 @@ function ProfileHero() {
 
 function GuestHero() {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const router = useRouter();
   return (
     <View style={styles.hero}>
@@ -126,22 +129,21 @@ function GuestHero() {
         <Ionicons name="person" size={40} color={colors.textDim} />
       </View>
       <Text style={[styles.heroName, { color: colors.text }]}>
-        Welcome to the Fam
+        {t("welcomeFam")}
       </Text>
       <Text style={[styles.heroEmail, { color: colors.textMuted }]}>
-        Browsing as guest — log in to track orders, save addresses and
-        manage your profile across devices.
+        {t("guestSub")}
       </Text>
       <View style={styles.guestCtas}>
         <View style={styles.guestCta}>
           <PrimaryButton
-            label="Log In"
+            label={t("logIn")}
             onPress={() => router.push("/(onboarding)/login")}
           />
         </View>
         <View style={styles.guestCta}>
           <OutlineButton
-            label="Sign Up"
+            label={t("signUp")}
             onPress={() => router.push("/(onboarding)/signup")}
           />
         </View>
@@ -189,6 +191,7 @@ function MemberCard({ orderCount }: { orderCount: number }) {
 
 export default function SettingsHub() {
   const { colors, theme, setTheme } = useTheme();
+  const { t, language, setLanguage } = useLanguage();
   const router = useRouter();
   const { account, profile, signOut } = useShop();
   // Order count merged exactly as Order History shows it (Shopify
@@ -249,43 +252,43 @@ export default function SettingsHub() {
         {account ? <ProfileHero /> : <GuestHero />}
         <MemberCard orderCount={orderCount} />
 
-        <SectionLabel text="YOUR STUFF" />
+        <SectionLabel text={t("yourStuff")} />
 
         <MenuRow
           icon={icon("cube-outline")}
-          title="Order History"
-          subtitle="Track orders, view details & tracking"
+          title={t("orderHistory")}
+          subtitle={t("orderHistorySub")}
           onPress={() => router.push("/settings/order-history")}
         />
         <MenuRow
           icon={icon("heart-outline")}
-          title="Wishlist"
-          subtitle="Your saved picks"
+          title={t("wishlist")}
+          subtitle={t("wishlistSub")}
           onPress={() => router.push("/(tabs)/wishlist")}
         />
         <MenuRow
           icon={icon("location-outline")}
-          title="Saved Addresses"
+          title={t("savedAddresses")}
           subtitle={
             profile.addresses.length > 0
-              ? `${profile.addresses.length} saved`
-              : "Add your shipping addresses"
+              ? `${profile.addresses.length} ${t("savedCount")}`
+              : t("addAddresses")
           }
           onPress={() => router.push("/profile/addresses")}
         />
 
-        <SectionLabel text="HOW YOU PAY" />
+        <SectionLabel text={t("howYouPay")} />
 
         <MenuRow
           icon={icon("card-outline")}
-          title="Payment Methods"
-          subtitle="Cards you save at checkout are stored securely"
+          title={t("paymentMethods")}
+          subtitle={t("paymentMethodsSub")}
           onPress={() =>
             router.push(account ? "/profile" : "/(onboarding)/login")
           }
         />
 
-        <SectionLabel text="SETTINGS" />
+        <SectionLabel text={t("settings")} />
 
         <View
           style={[styles.dropdownCard, { backgroundColor: colors.surface }]}
@@ -307,75 +310,106 @@ export default function SettingsHub() {
             </View>
             <View style={styles.dropdownTextWrap}>
               <Text style={[styles.dropdownTitle, { color: colors.text }]}>
-                Appearance
+                {t("appearance")}
               </Text>
               <Text
                 style={[styles.dropdownSubtitle, { color: colors.textMuted }]}
               >
-                {THEME_LABELS[theme]}
+                {t(theme)}
               </Text>
             </View>
           </View>
           <NativeDropdown
             value={theme}
-            options={THEME_OPTIONS}
+            options={THEME_OPTIONS.map((o) => ({ ...o, label: t(o.value) }))}
             onSelect={(v) => setTheme(v as ThemePreference)}
-            sheetTitle="Appearance"
-            accessibilityLabel="Appearance"
+            sheetTitle={t("appearance")}
+            accessibilityLabel={t("appearance")}
+          />
+        </View>
+        <View
+          style={[styles.dropdownCard, { backgroundColor: colors.surface }]}
+        >
+          <View style={styles.dropdownHead}>
+            <View
+              style={[
+                styles.dropdownIcon,
+                { backgroundColor: colors.surfaceRaised },
+              ]}
+            >
+              {icon("language-outline")}
+            </View>
+            <View style={styles.dropdownTextWrap}>
+              <Text style={[styles.dropdownTitle, { color: colors.text }]}>
+                {t("language")}
+              </Text>
+              <Text
+                style={[styles.dropdownSubtitle, { color: colors.textMuted }]}
+              >
+                {LANGUAGE_OPTIONS.find((o) => o.value === language)?.label}
+              </Text>
+            </View>
+          </View>
+          <NativeDropdown
+            value={language}
+            options={LANGUAGE_OPTIONS}
+            onSelect={(v) => setLanguage(v as LanguageCode)}
+            sheetTitle={t("language")}
+            accessibilityLabel={t("language")}
           />
         </View>
         <MenuRow
           icon={icon("information-circle-outline")}
-          title="App Settings"
-          subtitle="Permissions, notifications, version and policies"
+          title={t("appSettings")}
+          subtitle={t("appSettingsSub")}
           onPress={() => router.push("/settings/app-settings")}
         />
 
-        <SectionLabel text="HELP" />
+        <SectionLabel text={t("help")} />
 
         <MenuRow
           icon={icon("chatbubble-ellipses-outline")}
-          title="Customer Service"
+          title={t("customerService")}
           subtitle="Get help — contact@beatrackfam.info"
           onPress={() => router.push("/settings/support")}
         />
         <MenuRow
           icon={icon("help-circle-outline")}
-          title="FAQ"
-          subtitle="Shipping, returns & more"
+          title={t("faq")}
+          subtitle={t("faqSub")}
           onPress={() => router.push("/settings/faq")}
         />
 
-        <SectionLabel text="MORE" />
+        <SectionLabel text={t("more")} />
 
         <MenuRow
           icon={icon("color-palette-outline")}
-          title="Custom Design Request"
-          subtitle="Get a one-of-a-kind piece made"
+          title={t("customDesign")}
+          subtitle={t("customDesignSub")}
           onPress={() => router.push("/settings/design-request")}
         />
         <MenuRow
           icon={icon("cash-outline")}
-          title="Earn With the Fam"
-          subtitle="Share the brand — earn when your people shop"
+          title={t("earnWithFam")}
+          subtitle={t("earnWithFamSub")}
           onPress={() => router.push("/settings/affiliates")}
         />
         <MenuRow
           icon={icon("share-social-outline")}
-          title="Share App"
-          subtitle="Tell your friends about BeaTrackFam"
+          title={t("shareApp")}
+          subtitle={t("shareAppSub")}
           onPress={onShare}
         />
         <MenuRow
           icon={icon("eye-outline")}
-          title="About BeaTrackFam"
-          subtitle="Our story — Loyalty Above All"
+          title={t("about")}
+          subtitle={t("aboutSub")}
           onPress={() => router.push("/settings/about")}
         />
 
         {account && (
           <>
-            <SectionLabel text="DANGER ZONE" />
+            <SectionLabel text={t("dangerZone")} />
             <MenuRow
               icon={
                 <Ionicons
@@ -384,8 +418,8 @@ export default function SettingsHub() {
                   color={colors.danger}
                 />
               }
-              title="Delete Account"
-              subtitle="Request deletion of your account"
+              title={t("deleteAccount")}
+              subtitle={t("deleteAccountSub")}
               onPress={() => router.push("/settings/delete-account")}
             />
 
@@ -402,7 +436,7 @@ export default function SettingsHub() {
               <Text
                 style={[styles.signOutText, { color: colors.buttonText }]}
               >
-                Sign out
+                {t("signOut")}
               </Text>
             </Pressable>
           </>

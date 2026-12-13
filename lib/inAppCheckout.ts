@@ -18,7 +18,9 @@
  * because the checkout screen renders dollars; totalsCents is kept
  * alongside so nothing downstream has to re-derive cents from floats.
  * Tax is $0 — Stripe Tax is not connected on the site.
- * Currency follows the ship-to country: US -> USD, CA -> CAD, MX -> MXN.
+ * Currency follows the ship-to country: US -> USD, CA -> CAD, MX -> MXN,
+ * IL -> ILS (shekel; Joey Dec 13, 2026 — Israel shipping uses the
+ * same rates as the other zones, converted to ILS server-side).
  * A PaymentIntent's currency can't change, so a country switch means
  * a fresh intent (the old pending order is abandoned, same as the web
  * checkout page does).
@@ -55,7 +57,7 @@ export interface CheckoutBuyer {
   /** State / province code or name, as typed. */
   provinceCode: string;
   zip: string;
-  /** US | CA | MX */
+  /** US | CA | MX | IL */
   countryCode: string;
 }
 
@@ -123,11 +125,21 @@ export interface ShippingRateOption {
 
 export function currencyForCountry(countryCode: string): string {
   const c = (countryCode || "US").toUpperCase();
-  return c === "CA" ? "CAD" : c === "MX" ? "MXN" : "USD";
+  return c === "CA" ? "CAD" : c === "MX" ? "MXN" : c === "IL" ? "ILS" : "USD";
+}
+
+/** Currency symbol for display. CAD/MXN keep $ (existing behavior);
+ * ILS is ₪. Amounts are already converted server-side. */
+export function currencySymbol(currency: string): string {
+  return currency.toUpperCase() === "ILS" ? "₪" : "$";
+}
+
+export function formatCurrencyAmount(amount: number, currency: string): string {
+  return `${currencySymbol(currency)}${amount.toFixed(2)}`;
 }
 
 /**
- * Normalize a stored country value to a ship-to code (US | CA | MX).
+ * Normalize a stored country value to a ship-to code (US | CA | MX | IL).
  * Saved addresses carry free text ("United States" is the address
  * form's default), which matches no country chip — returning null for
  * those keeps the screen in its honest "no country picked" state
@@ -138,6 +150,7 @@ export function normalizeShipCountry(value: string | null | undefined): string |
   if (v === "US" || v === "USA" || v === "UNITED STATES") return "US";
   if (v === "CA" || v === "CAN" || v === "CANADA") return "CA";
   if (v === "MX" || v === "MEX" || v === "MEXICO") return "MX";
+  if (v === "IL" || v === "ISR" || v === "ISRAEL") return "IL";
   return null;
 }
 
@@ -263,6 +276,7 @@ export async function getShippingRates(
   const data = await callSite<{
     options?: Array<{
       id: string;
+      zone?: string;
       name: string;
       price_cents: number;
       delivery_text?: string;
@@ -272,7 +286,24 @@ export async function getShippingRates(
     currency,
     free_shipping: freeShipping,
   });
-  return (data.options ?? []).map((o) => ({
+  let options = data.options ?? [];
+  // Israel (Joey, Dec 13, 2026): same shipping rates as the other
+  // zones, converted to shekels server-side. Until an IL zone exists
+  // in admin, the backend falls back to EVERY zone's rates — dedupe
+  // by rate name, preferring the US zone rows (Standard + Expedited),
+  // so IL shoppers see one Standard + one Expedited at the same
+  // prices other zones pay, in ILS.
+  const cc = country.toUpperCase();
+  if (options.length > 0 && !options.some((o) => o.zone === cc)) {
+    const byName = new Map<string, (typeof options)[number]>();
+    for (const o of options) {
+      const key = o.name.trim().toLowerCase();
+      const prev = byName.get(key);
+      if (!prev || o.zone === "US") byName.set(key, o);
+    }
+    options = [...byName.values()];
+  }
+  return options.map((o) => ({
     id: o.id,
     name: o.name,
     priceCents: o.price_cents,

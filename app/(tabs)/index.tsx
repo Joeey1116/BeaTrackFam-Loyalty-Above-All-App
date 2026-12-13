@@ -16,6 +16,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useTheme } from "../../components/ThemeProvider";
+import { useLanguage } from "../../lib/i18n";
 import { OutlineButton, PrimaryButton } from "../../components/ui";
 import { TopBar } from "../../components/TopBar";
 import { LogoEye } from "../../components/LogoEye";
@@ -363,6 +364,7 @@ function ProductCard({ product }: { product: Product }) {
 
 export default function Home() {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const router = useRouter();
   const {
     products,
@@ -500,14 +502,14 @@ export default function Home() {
 
           <View style={styles.sectionHead}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              Shop by collection
+              {t("shopByCollection")}
             </Text>
             <Pressable
               onPress={() => router.push("/(tabs)/collections")}
               hitSlop={8}
             >
               <Text style={[styles.seeAll, { color: colors.textMuted }]}>
-                See all
+                {t("seeAll")}
               </Text>
             </Pressable>
           </View>
@@ -523,14 +525,14 @@ export default function Home() {
 
           <View style={styles.sectionHead}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              Newest drops
+              {t("newestDrops")}
             </Text>
             <Pressable
               onPress={() => router.push("/(tabs)/collections")}
               hitSlop={8}
             >
               <Text style={[styles.seeAll, { color: colors.textMuted }]}>
-                Shop all
+                {t("shopAll")}
               </Text>
             </Pressable>
           </View>
@@ -554,7 +556,7 @@ export default function Home() {
                 </Text>
                 <Pressable onPress={onFamFavoritesSeeAll} hitSlop={8}>
                   <Text style={[styles.seeAll, { color: colors.textMuted }]}>
-                    See all
+                    {t("seeAll")}
                   </Text>
                 </Pressable>
               </View>
@@ -574,7 +576,7 @@ export default function Home() {
 
           <View style={styles.sectionHead}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              There&apos;s more
+              {t("theresMore")}
             </Text>
           </View>
           <FeatureTiles />

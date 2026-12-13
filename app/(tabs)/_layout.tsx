@@ -4,6 +4,7 @@ import { Slot, Tabs, usePathname, useRouter } from "expo-router";
 import { NativeTabs } from "expo-router/unstable-native-tabs";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "../../components/ThemeProvider";
+import { useLanguage, type TranslationKey } from "../../lib/i18n";
 
 /**
  * Bottom navigation is the OS's OWN tab bar (UITabBar on iOS, the
@@ -40,6 +41,7 @@ import { useTheme } from "../../components/ThemeProvider";
  */
 function TvTabsLayout() {
   const { colors } = useTheme();
+  const { t } = useLanguage();
 
   const icon =
     (focusedName: keyof typeof Ionicons.glyphMap, outlineName: keyof typeof Ionicons.glyphMap) =>
@@ -63,19 +65,19 @@ function TvTabsLayout() {
     >
       <Tabs.Screen
         name="index"
-        options={{ title: "Home", tabBarIcon: icon("home", "home-outline") }}
+        options={{ title: t("tabHome"), tabBarIcon: icon("home", "home-outline") }}
       />
       <Tabs.Screen
         name="collections"
-        options={{ title: "Collections", tabBarIcon: icon("grid", "grid-outline") }}
+        options={{ title: t("tabCollections"), tabBarIcon: icon("grid", "grid-outline") }}
       />
       <Tabs.Screen
         name="wishlist"
-        options={{ title: "Wishlist", tabBarIcon: icon("heart", "heart-outline") }}
+        options={{ title: t("tabWishlist"), tabBarIcon: icon("heart", "heart-outline") }}
       />
       <Tabs.Screen
         name="settings"
-        options={{ title: "Profile", tabBarIcon: icon("person-circle", "person-circle-outline") }}
+        options={{ title: t("tabProfile"), tabBarIcon: icon("person-circle", "person-circle-outline") }}
       />
     </Tabs>
   );
@@ -88,7 +90,7 @@ function TvTabsLayout() {
 interface MacTabDef {
   href: string;
   match: (pathname: string) => boolean;
-  label: string;
+  labelKey: TranslationKey;
   ion: {
     focused: keyof typeof Ionicons.glyphMap;
     outline: keyof typeof Ionicons.glyphMap;
@@ -99,30 +101,31 @@ const MAC_TABS: MacTabDef[] = [
   {
     href: "/(tabs)",
     match: (p) => p === "/" || p === "/index",
-    label: "Home",
+    labelKey: "tabHome",
     ion: { focused: "home", outline: "home-outline" },
   },
   {
     href: "/(tabs)/collections",
     match: (p) => p.startsWith("/collections"),
-    label: "Collections",
+    labelKey: "tabCollections",
     ion: { focused: "grid", outline: "grid-outline" },
   },
   {
     href: "/(tabs)/wishlist",
     match: (p) => p.startsWith("/wishlist"),
-    label: "Wishlist",
+    labelKey: "tabWishlist",
     ion: { focused: "heart", outline: "heart-outline" },
   },
   {
     href: "/(tabs)/settings",
     match: (p) => p.startsWith("/settings"),
-    label: "Profile",
+    labelKey: "tabProfile",
     ion: { focused: "person-circle", outline: "person-circle-outline" },
   },
 ];
 
 function MacSidebarLayout() {
+  const { t } = useLanguage();
   const router = useRouter();
   const pathname = usePathname();
   const { colors } = useTheme();
@@ -159,7 +162,7 @@ function MacSidebarLayout() {
                   focused && { color: colors.text, fontWeight: "700" },
                 ]}
               >
-                {tab.label}
+                {t(tab.labelKey)}
               </Text>
             </Pressable>
           );
@@ -201,6 +204,7 @@ const macStyles = StyleSheet.create({
 
 export default function TabsLayout() {
   const { colors } = useTheme();
+  const { t } = useLanguage();
 
   if ((Platform as unknown as { isTV?: boolean }).isTV) {
     return <TvTabsLayout />;
@@ -228,7 +232,7 @@ export default function TabsLayout() {
         contentStyle={{ backgroundColor: colors.background }}
         disableTransparentOnScrollEdge
       >
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t("tabHome")}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={{ default: "house", selected: "house.fill" }}
           md="home"
@@ -239,7 +243,7 @@ export default function TabsLayout() {
         contentStyle={{ backgroundColor: colors.background }}
         disableTransparentOnScrollEdge
       >
-        <NativeTabs.Trigger.Label>Collections</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t("tabCollections")}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={{ default: "square.grid.2x2", selected: "square.grid.2x2.fill" }}
           md="grid_view"
@@ -250,7 +254,7 @@ export default function TabsLayout() {
         contentStyle={{ backgroundColor: colors.background }}
         disableTransparentOnScrollEdge
       >
-        <NativeTabs.Trigger.Label>Wishlist</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t("tabWishlist")}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={{ default: "heart", selected: "heart.fill" }}
           md="favorite"
@@ -261,7 +265,7 @@ export default function TabsLayout() {
         contentStyle={{ backgroundColor: colors.background }}
         disableTransparentOnScrollEdge
       >
-        <NativeTabs.Trigger.Label>Profile</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t("tabProfile")}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={{
             default: "person.crop.circle",

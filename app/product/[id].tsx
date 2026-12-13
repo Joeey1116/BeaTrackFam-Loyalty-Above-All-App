@@ -12,6 +12,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTheme } from "../../components/ThemeProvider";
+import { useLanguage } from "../../lib/i18n";
 import { PrimaryButton, ScreenHeader } from "../../components/ui";
 import { CartButton } from "../../components/CartButton";
 import { NativeDropdown } from "../../components/NativeDropdown";
@@ -28,6 +29,7 @@ import { isReviewsConfigured } from "../../lib/reviews";
 
 export default function ProductDetails() {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const {
@@ -329,7 +331,7 @@ export default function ProductDetails() {
           </View>
         )}
         <PrimaryButton
-          label={soldOut ? "Sold Out" : "Add to Cart"}
+          label={soldOut ? t("soldOut") : t("addToCart")}
           onPress={onAdd}
           disabled={soldOut || !variant.available}
         />

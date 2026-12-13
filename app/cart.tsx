@@ -17,6 +17,7 @@ import {
 } from "../components/ui";
 import { ProductImage } from "../components/ProductImage";
 import { formatMoney, useShop } from "../store/shop";
+import { useLanguage } from "../lib/i18n";
 import type { CartLine } from "../data/mock";
 import { Radius, Spacing, Type } from "../constants/theme";
 
@@ -75,16 +76,17 @@ function CartRow({ line }: { line: CartLine }) {
 
 export default function Cart() {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const router = useRouter();
   const { cartLines, subtotal } = useShop();
 
   return (
     <View style={[styles.safe, { backgroundColor: colors.background }]}>
-      <ScreenHeader title="Shopping Cart" align="center" showBack />
+      <ScreenHeader title={t("shoppingCart")} align="center" showBack />
       {cartLines.length === 0 ? (
         <EmptyState
           icon={<Ionicons name="cart-outline" size={48} color={colors.textDim} />}
-          title="Your cart is empty"
+          title={t("emptyCart")}
           subtitle="Browse the shop and add some BeaTrackFam merch."
         />
       ) : (
@@ -96,7 +98,7 @@ export default function Cart() {
             <View style={styles.totals}>
               <View style={styles.totalRow}>
                 <Text style={[styles.totalLabel, { color: colors.textMuted }]}>
-                  Subtotal
+                  {t("subtotal")}
                 </Text>
                 <Text style={[styles.totalValue, { color: colors.text }]}>
                   {formatMoney(subtotal)}
@@ -104,7 +106,7 @@ export default function Cart() {
               </View>
               <View style={styles.totalRow}>
                 <Text style={[styles.grandLabel, { color: colors.text }]}>
-                  Total
+                  {t("total")}
                 </Text>
                 <Text style={[styles.grandValue, { color: colors.text }]}>
                   {formatMoney(subtotal)}
@@ -119,7 +121,7 @@ export default function Cart() {
             ]}
           >
             <PrimaryButton
-              label="Proceed to Checkout"
+              label={t("proceedToCheckout")}
               onPress={() => router.push("/checkout")}
             />
           </View>

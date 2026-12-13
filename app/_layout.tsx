@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { StripeProvider } from "@stripe/stripe-react-native";
 import { ThemeProvider, useTheme } from "../components/ThemeProvider";
 import { ShopProvider } from "../store/shop";
+import { LanguageProvider } from "../lib/i18n";
 import { usePushNotifications } from "../lib/push";
 import { useLaunchPermissions } from "../lib/launchPermissions";
 import { APPLE_MERCHANT_ID, stripeProviderKey } from "../lib/checkoutConfig";
@@ -27,6 +28,7 @@ export default function RootLayout() {
       urlScheme="beatrackfam"
     >
     <ThemeProvider>
+      <LanguageProvider>
       <ShopProvider>
         <ThemedStatusBar />
         <Stack screenOptions={{ headerShown: false }}>
@@ -58,6 +60,7 @@ export default function RootLayout() {
           <Stack.Screen name="settings/policies/[slug]" />
         </Stack>
       </ShopProvider>
+      </LanguageProvider>
     </ThemeProvider>
     </StripeProvider>
   );

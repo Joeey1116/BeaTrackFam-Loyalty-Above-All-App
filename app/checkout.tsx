@@ -12,7 +12,8 @@
  * (BTF-YYYYMMDD-XXXX), never a Shopify id.
  *
  * Currency follows the ship-to country (US -> USD, CA -> CAD,
- * MX -> MXN). A PaymentIntent's currency can't change, so switching
+ * MX -> MXN, IL -> ILS shekel — Israel shipping = same rates as
+ * the other zones, converted to ILS). A PaymentIntent's currency can't change, so switching
  * country abandons the current intent and quotes a fresh one — the
  * same rule the website checkout page follows.
  */
@@ -31,11 +32,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../components/ThemeProvider";
 import { PrimaryButton, ScreenHeader, TextField } from "../components/ui";
 import { useShop } from "../store/shop";
+import { useLanguage } from "../lib/i18n";
 import { Radius, Spacing } from "../constants/theme";
 import { useStripe } from "@stripe/stripe-react-native";
 import { isInAppCheckoutEnabled } from "../lib/checkoutConfig";
 import {
   currencyForCountry,
+  formatCurrencyAmount,
   getShippingRates,
   normalizeShipCountry,
   quoteInAppCheckout,
@@ -58,11 +61,13 @@ const COUNTRIES = [
   { code: "US", label: "United States" },
   { code: "CA", label: "Canada" },
   { code: "MX", label: "Mexico" },
+  { code: "IL", label: "Israel" },
 ] as const;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const fmtDollars = (n: number): string => `$${n.toFixed(2)}`;
+// Amounts arrive converted to the session currency server-side;
+// symbol follows it (₪ for ILS).
 
 /** Cart lines arrive in the data-layer shape (handle + variant title,
  * integer cents) — the intent mapping below reads exactly those. */
@@ -92,6 +97,7 @@ function toIntentLines(lines: IntentLineInput[]): {
 
 export default function Checkout() {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const router = useRouter();
   const { initPaymentSheet, presentPaymentSheet } = useStripe();
   const { cartLines, clearCart, account, profile, addOrderReceipt } =
@@ -126,7 +132,7 @@ export default function Checkout() {
   const [province, setProvince] = useState(initialAddress?.province ?? "");
   const [zip, setZip] = useState(initialAddress?.zip ?? "");
   const [country, setCountry] = useState<string>(
-    // Only a real US/CA/MX code counts as picked. A saved address
+    // Only a real US/CA/MX/IL code counts as picked. A saved address
     // carries free text ("United States" is the address form's
     // default) — that used to fall through as an unpicked country
     // while the rates list still showed every zone's rates.
@@ -570,9 +576,9 @@ export default function Checkout() {
 
   return (
     <View style={[styles.safe, { backgroundColor: colors.background }]}>
-      <ScreenHeader title="Checkout" align="center" showBack />
+      <ScreenHeader title={t("checkout")} align="center" showBack />
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={[styles.pageTitle, { color: colors.text }]}>Checkout</Text>
+        <Text style={[styles.pageTitle, { color: colors.text }]}>{t("checkout")}</Text>
 
         <View style={[styles.card, { backgroundColor: colors.surface }]}>
           <View style={styles.secureRow}>
@@ -583,10 +589,10 @@ export default function Checkout() {
             </View>
             <View style={styles.secureText}>
               <Text style={[styles.secureTitle, { color: colors.text }]}>
-                Secure In-App Checkout
+                {t("secureCheckout")}
               </Text>
               <Text style={[styles.secureSub, { color: colors.textMuted }]}>
-                Powered by Stripe
+                {t("poweredByStripe")}
               </Text>
             </View>
           </View>
@@ -598,7 +604,7 @@ export default function Checkout() {
         </View>
 
         <Text style={[styles.sectionTitle, { color: colors.text }]}>
-          Your Details
+          {t("yourDetails")}
         </Text>
         <View style={[styles.card, { backgroundColor: colors.surface }]}>
           {profile.addresses.length > 0 && (
@@ -689,7 +695,7 @@ export default function Checkout() {
             </>
           )}
           <TextField
-            label="Email"
+            label={t("email")}
             placeholder="you@example.com"
             value={email}
             onChangeText={setEmail}
@@ -701,7 +707,7 @@ export default function Checkout() {
           <View style={styles.row}>
             <View style={styles.half}>
               <TextField
-                label="First name"
+                label={t("firstName")}
                 placeholder="Jane"
                 value={firstName}
                 onChangeText={setFirstName}
@@ -711,7 +717,7 @@ export default function Checkout() {
             </View>
             <View style={styles.half}>
               <TextField
-                label="Last name"
+                label={t("lastName")}
                 placeholder="Doe"
                 value={lastName}
                 onChangeText={setLastName}
@@ -721,7 +727,7 @@ export default function Checkout() {
             </View>
           </View>
           <TextField
-            label="Street address"
+            label={t("streetAddress")}
             placeholder="123 Main St"
             value={address1}
             onChangeText={setAddress1}
@@ -738,7 +744,7 @@ export default function Checkout() {
           <View style={styles.row}>
             <View style={styles.half}>
               <TextField
-                label="City"
+                label={t("city")}
                 placeholder="New York"
                 value={city}
                 onChangeText={setCity}
@@ -747,7 +753,7 @@ export default function Checkout() {
             </View>
             <View style={styles.quarter}>
               <TextField
-                label="State"
+                label={t("state")}
                 placeholder="NY"
                 value={province}
                 onChangeText={setProvince}
@@ -757,7 +763,7 @@ export default function Checkout() {
             </View>
             <View style={styles.quarter}>
               <TextField
-                label="ZIP"
+                label={t("zip")}
                 placeholder="10301"
                 value={zip}
                 onChangeText={setZip}
@@ -768,7 +774,7 @@ export default function Checkout() {
             </View>
           </View>
           <Text style={[styles.fieldLabel, { color: colors.text }]}>
-            Country
+            {t("country")}
           </Text>
           <View style={styles.countryRow}>
             {COUNTRIES.map((c) => {
@@ -803,7 +809,7 @@ export default function Checkout() {
             })}
           </View>
           <TextField
-            label="Phone (optional)"
+            label={t("phoneOptional")}
             placeholder="(555) 123-4567"
             value={phone}
             onChangeText={setPhone}
@@ -814,16 +820,16 @@ export default function Checkout() {
         </View>
 
         <Text style={[styles.sectionTitle, { color: colors.text }]}>
-          Shipping
+          {t("shipping")}
         </Text>
         <View style={[styles.card, { backgroundColor: colors.surface }]}>
           {!country ? (
             <Text style={[styles.emptyNote, { color: colors.textDim }]}>
-              Select a country above to see shipping options.
+              {t("selectCountryShipping")}
             </Text>
           ) : ratesLoading ? (
             <Text style={[styles.emptyNote, { color: colors.textDim }]}>
-              Loading shipping options…
+              {t("loadingShipping")}
             </Text>
           ) : rates.length === 0 ? (
             <Text style={[styles.emptyNote, { color: colors.textDim }]}>
@@ -864,8 +870,8 @@ export default function Checkout() {
                   </View>
                   <Text style={[styles.shipPrice, { color: colors.text }]}>
                     {r.priceCents === 0
-                      ? "Free"
-                      : fmtDollars(r.priceCents / 100)}
+                      ? t("free")
+                      : formatCurrencyAmount(r.priceCents / 100, currency)}
                   </Text>
                 </Pressable>
               );
@@ -874,14 +880,14 @@ export default function Checkout() {
         </View>
 
         <Text style={[styles.sectionTitle, { color: colors.text }]}>
-          Promo Code
+          {t("promoCode")}
         </Text>
         <View style={[styles.card, { backgroundColor: colors.surface }]}>
           <View style={styles.promoRow}>
             <View style={styles.promoField}>
               <TextField
                 label=""
-                placeholder="Promo code"
+                placeholder={t("promoCode")}
                 value={promoInput}
                 onChangeText={setPromoInput}
                 autoCapitalize="characters"
@@ -896,7 +902,7 @@ export default function Checkout() {
               ]}
             >
               <Text style={[styles.promoButtonText, { color: colors.background }]}>
-                {promoBusy ? "Checking…" : "Apply"}
+                {promoBusy ? "Checking…" : t("apply")}
               </Text>
             </Pressable>
           </View>
@@ -922,12 +928,12 @@ export default function Checkout() {
         </View>
 
         <Text style={[styles.sectionTitle, { color: colors.text }]}>
-          Order Summary
+          {t("orderSummary")}
         </Text>
         <View style={[styles.card, { backgroundColor: colors.surface }]}>
           <View style={styles.summaryRow}>
             <Text style={[styles.summaryLabel, { color: colors.textMuted }]}>
-              Items
+              {t("items")}
             </Text>
             <Text style={[styles.summaryValue, { color: colors.text }]}>
               {itemCount}
@@ -935,51 +941,51 @@ export default function Checkout() {
           </View>
           <View style={styles.summaryRow}>
             <Text style={[styles.summaryLabel, { color: colors.textMuted }]}>
-              Subtotal
+              {t("subtotal")}
             </Text>
             <Text style={[styles.summaryValue, { color: colors.text }]}>
-              {fmtDollars(subtotalDollars)}
+              {formatCurrencyAmount(subtotalDollars, currency)}
             </Text>
           </View>
           {promoTotals && promoTotals.discount > 0.004 ? (
             <View style={styles.summaryRow}>
               <Text style={[styles.summaryLabel, { color: colors.textMuted }]}>
-                Discount
+                {t("discount")}
               </Text>
               <Text style={[styles.summaryValue, { color: colors.text }]}>
-                −{fmtDollars(promoTotals.discount)}
+                −{formatCurrencyAmount(promoTotals.discount, currency)}
               </Text>
             </View>
           ) : null}
           {promoTotals && displayShipping !== null ? (
             <View style={styles.summaryRow}>
               <Text style={[styles.summaryLabel, { color: colors.textMuted }]}>
-                Shipping
+                {t("shipping")}
               </Text>
               <Text style={[styles.summaryValue, { color: colors.text }]}>
                 {displayShipping === 0
-                  ? "Free"
-                  : fmtDollars(displayShipping)}
+                  ? t("free")
+                  : formatCurrencyAmount(displayShipping, currency)}
               </Text>
             </View>
           ) : null}
           {promoTotals && promoTotals.tax > 0 ? (
             <View style={styles.summaryRow}>
               <Text style={[styles.summaryLabel, { color: colors.textMuted }]}>
-                Tax
+                {t("tax")}
               </Text>
               <Text style={[styles.summaryValue, { color: colors.text }]}>
-                {fmtDollars(promoTotals.tax)}
+                {formatCurrencyAmount(promoTotals.tax, currency)}
               </Text>
             </View>
           ) : null}
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
           <View style={styles.summaryRow}>
-            <Text style={[styles.totalLabel, { color: colors.text }]}>Total</Text>
+            <Text style={[styles.totalLabel, { color: colors.text }]}>{t("total")}</Text>
             <Text style={[styles.totalValue, { color: colors.text }]}>
               {displayTotal !== null
-                ? fmtDollars(displayTotal)
-                : fmtDollars(subtotalDollars)}
+                ? formatCurrencyAmount(displayTotal, currency)
+                : formatCurrencyAmount(subtotalDollars, currency)}
             </Text>
           </View>
           {!promoTotals && (
@@ -995,7 +1001,7 @@ export default function Checkout() {
         </View>
 
         <Text style={[styles.sectionTitle, { color: colors.text }]}>
-          Accepted Payment Methods
+          {t("acceptedPayments")}
         </Text>
         <View style={[styles.card, { backgroundColor: colors.surface }]}>
           {IN_APP_PAYMENT_METHODS.map((m) => (
@@ -1016,7 +1022,7 @@ export default function Checkout() {
         ]}
       >
         <PrimaryButton
-          label={busy ? "Starting checkout…" : "Continue to Payment"}
+          label={busy ? "Starting checkout…" : t("continueToPayment")}
           onPress={onPay}
           disabled={intentLines.length === 0 || busy}
           icon={

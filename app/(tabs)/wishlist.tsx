@@ -11,6 +11,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useTheme } from "../../components/ThemeProvider";
+import { useLanguage } from "../../lib/i18n";
 import { EmptyState } from "../../components/ui";
 import { TopBar } from "../../components/TopBar";
 import { ProductImage } from "../../components/ProductImage";
@@ -67,6 +68,7 @@ function WishlistRow({ product }: { product: Product }) {
 
 export default function Wishlist() {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const { wishlistIds, products, catalogLoading, refreshCatalog } = useShop();
   const items = products.filter((p) => wishlistIds.includes(p.handle));
   const [refreshing, setRefreshing] = useState(false);
@@ -108,7 +110,7 @@ export default function Wishlist() {
             icon={
               <Ionicons name="heart-outline" size={48} color={colors.textDim} />
             }
-            title="Your wishlist is empty"
+            title={t("wishlistEmpty")}
             subtitle="Tap the heart on any product to save it here."
           />
         }

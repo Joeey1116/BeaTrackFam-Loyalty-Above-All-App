@@ -113,7 +113,8 @@ export function formatMoney(
   if (typeof value === "number") {
     return `$${(value / 100).toFixed(2)}`;
   }
-  return `$${Number(value.amount).toFixed(2)}`;
+  const symbol = value.currencyCode?.toUpperCase() === "ILS" ? "₪" : "$";
+  return `${symbol}${Number(value.amount).toFixed(2)}`;
 }
 
 /** Integer-cents formatting for a single value (same as formatMoney). */
