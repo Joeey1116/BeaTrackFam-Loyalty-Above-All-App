@@ -84,6 +84,40 @@ const MACOS_MODULE_STUBS = {
     __dirname,
     'src/macos-stubs/react-native-webview.tsx',
   ),
+  // Dec 30, 2026: Main macOS 16.0.0 (1601) rejected Guideline 2.1(a)
+  // crashed on launch. These five Expo packages' podspecs declare
+  // iOS (blur/tracking also tvOS) only — use_expo_modules! skips them
+  // in the Mac Podfile, so their native modules do not exist in the
+  // Mac build, yet their JS barrels were in the macOS bundle and
+  // evaluate through the require graph (expo-image-picker is even a
+  // static import in app/profile/index.tsx; the rest are lazy imports
+  // whose barrels Metro still evaluates — the exact fatal proven on
+  // tvOS Dec 3, 2026, where these same modules are stubbed via
+  // TVOS_MODULE_STUBS below). Their top-level
+  // requireNativeModule('ExpoPushTokenManager' / 'ExpoLocation' /
+  // 'ExponentImagePicker' / 'ExpoTrackingTransparency') throws as an
+  // unhandled fatal at startup on macOS. Inert stubs (mirroring the
+  // tvOS ones) keep that JS out of the Mac bundle entirely; push,
+  // location prompt, photo picking, ATT and blur are simply
+  // unavailable/dormant on Mac, which every call site already
+  // handles.
+  'expo-notifications': path.resolve(
+    __dirname,
+    'src/macos-stubs/expo-notifications.ts',
+  ),
+  'expo-location': path.resolve(
+    __dirname,
+    'src/macos-stubs/expo-location.ts',
+  ),
+  'expo-image-picker': path.resolve(
+    __dirname,
+    'src/macos-stubs/expo-image-picker.ts',
+  ),
+  'expo-tracking-transparency': path.resolve(
+    __dirname,
+    'src/macos-stubs/expo-tracking-transparency.ts',
+  ),
+  'expo-blur': path.resolve(__dirname, 'src/macos-stubs/expo-blur.tsx'),
 };
 
 // tvOS bundles (Nov 28, 2026): the same two modules have no tvOS

@@ -22,7 +22,10 @@ export type LocationPermissionStatus = "granted" | "denied" | "undetermined";
 
 /** Current location permission — read fresh on every call, never prompts. */
 export async function getLocationPermissionStatus(): Promise<LocationPermissionStatus> {
-  if (Platform.OS === "web") return "denied";
+  // iOS/Android only: expo-location has no macOS/tvOS native module
+  // (stubbed inert in those bundles — see metro.config.js), and the
+  // Mac app must never fire a location prompt on launch.
+  if (Platform.OS !== "ios" && Platform.OS !== "android") return "denied";
   try {
     const Location: LocationModule = await import("expo-location");
     const loc = await Location.getForegroundPermissionsAsync();
@@ -36,7 +39,7 @@ export async function getLocationPermissionStatus(): Promise<LocationPermissionS
 export function useLaunchPermissions(): void {
 
   useEffect(() => {
-    if (Platform.OS === "web") return;
+    if (Platform.OS !== "ios" && Platform.OS !== "android") return;
     let cancelled = false;
     void (async () => {
       try {
